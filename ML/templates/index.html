@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel Booking Cancellation Predictor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #5f72bd;
+      --secondary: #9b23ea;
+      --accent: #667eea;
+      --light-bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-dark: #2d3748;
+      --text-medium: #4a5568;
+      --text-light: #718096;
+      --success: #27ae60;
+      --warning: #e74c3c;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--text-dark);
+      line-height: 1.6;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: var(--shadow);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+      position: relative;
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--secondary));
+      border-radius: 2px;
+    }
+
+    .header h2 {
+      font-size: 32px;
+      margin: 0 0 10px;
+      background: linear-gradient(90deg, var(--accent), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+
+    .header p {
+      color: var(--text-medium);
+      font-size: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+    }
+
+    .form-section {
+      background: var(--light-bg);
+      padding: 25px;
+      border-radius: 16px;
+      border-left: 4px solid var(--accent);
+      grid-column: span 2;
+      transition: transform 0.2s ease;
+    }
+
+    .form-section:hover {
+      transform: translateY(-3px);
+    }
+
+    .form-section h3 {
+      margin-bottom: 20px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      color: var(--text-dark);
+      font-weight: 600;
+    }
+
+    .form-section h3 i {
+      margin-right: 10px;
+      color: var(--accent);
+      width: 20px;
+      text-align: center;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    label {
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: var(--text-medium);
+      font-size: 14px;
+    }
+
+    input, select {
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      transition: all 0.3s ease;
+      background: white;
+      font-family: 'Inter', sans-serif;
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      background-size: 16px;
+      padding-right: 45px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      outline: none;
+    }
+
+    input::placeholder {
+      color: #a0aec0;
+    }
+
+    .tooltip {
+      position: absolute;
+      right: 10px;
+      top: 40px;
+      color: var(--text-light);
+      cursor: help;
+    }
+
+    button {
+      grid-column: span 2;
+      margin-top: 20px;
+      background: linear-gradient(90deg, var(--accent), var(--secondary));
+      color: white;
+      border: none;
+      padding: 16px 30px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .loading {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--accent);
+      font-size: 18px;
+      text-align: center;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+      width: 80%;
+      max-width: 300px;
+    }
+
+    .container.loading .loading {
+      display: block;
+    }
+
+    .container.loading form {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .result {
+      margin-top: 30px;
+      padding: 25px;
+      border-radius: 16px;
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+      background: var(--light-bg);
+      border-left: 4px solid;
+    }
+
+    .result.cancelled {
+      border-left-color: var(--warning);
+    }
+
+    .result.not-cancelled {
+      border-left-color: var(--success);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result .icon {
+      font-size: 50px;
+      margin-bottom: 15px;
+    }
+
+    .result h3 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .result p {
+      font-size: 16px;
+      margin: 5px 0;
+      color: var(--text-medium);
+    }
+
+    .confidence-container {
+      margin: 20px 0;
+    }
+
+    .confidence-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: var(--text-medium);
+    }
+
+    .confidence-bar {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .confidence-bar-fill {
+      height: 100%;
+      border-radius: 6px;
+      width: 0%;
+      transition: width 1s ease;
+    }
+
+    .cancelled .confidence-bar-fill {
+      background: linear-gradient(90deg, #e74c3c, #f1948a);
+    }
+
+    .not-cancelled .confidence-bar-fill {
+      background: linear-gradient(90deg, #27ae60, #58d68d);
+    }
+
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--text-light);
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 768px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      
+      .form-section {
+        grid-column: span 1;
+      }
+      
+      .input-row {
+        grid-template-columns: 1fr;
+      }
+      
+      button {
+        grid-column: span 1;
+      }
+      
+      .container {
+        padding: 25px 20px;
+      }
+      
+      .header h2 {
+        font-size: 28px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 20px 15px;
+      }
+      
+      .form-section {
+        padding: 20px;
+      }
+      
+      .header h2 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="container">
+    <div class="header">
+      <h2><i class="fas fa-hotel"></i> Hotel Booking Cancellation Predictor</h2>
+      <p>Enter booking details to predict cancellation likelihood with our advanced AI model.</p>
+    </div>
+
+    <div class="loading" id="loading">
+      <i class="fas fa-spinner fa-spin fa-2x"></i>
+      <p style="margin-top: 15px;">Analyzing booking data...</p>
+    </div>
+
+    <form action="/predict" method="post" id="predictionForm">
+      <div class="form-grid">
+        <div class="form-section">
+          <h3><i class="fas fa-cogs"></i> Model Selection</h3>
+          <div class="input-row">
+            <div class="input-group">
+              <label for="model_choice">Select Model:</label>
+              <select name="model_choice" id="model_choice" required>
+                {% for model in model_names %}
+                  <option value="{{ model }}">{{ model }}</option>
+                {% endfor %}
+              </select>
+              <span class="tooltip" title="Choose the machine learning model for prediction"><i class="fas fa-info-circle"></i></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3><i class="fas fa-calendar-alt"></i> Booking Details</h3>
+          <div class="input-row">
+            <div class="input-group">
+              <label for="lead_time">Lead Time (days)</label>
+              <input type="number" id="lead_time" name="lead_time" placeholder="e.g., 30" min="0" required>
+              <span class="tooltip" title="Number of days between booking and arrival"><i class="fas fa-info-circle"></i></span>
+            </div>
+            <div class="input-group">
+              <label for="arrival_date_year">Arrival Year</label>
+              <input type="number" id="arrival_date_year" name="arrival_date_year" placeholder="e.g., 2025" min="2020" max="2030" required>
+            </div>
+            <div class="input-group">
+              <label for="arrival_date_week_number">Arrival Week</label>
+              <input type="number" id="arrival_date_week_number" name="arrival_date_week_number" placeholder="e.g., 25" min="1" max="52" required>
+            </div>
+            <div class="input-group">
+              <label for="arrival_date_day_of_month">Arrival Day</label>
+              <input type="number" id="arrival_date_day_of_month" name="arrival_date_day_of_month" placeholder="e.g., 15" min="1" max="31" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3><i class="fas fa-bed"></i> Stay Information</h3>
+          <div class="input-row">
+            <div class="input-group">
+              <label for="stays_in_weekend_nights">Weekend Nights</label>
+              <input type="number" id="stays_in_weekend_nights" name="stays_in_weekend_nights" placeholder="e.g., 2" min="0" required>
+            </div>
+            <div class="input-group">
+              <label for="stays_in_week_nights">Week Nights</label>
+              <input type="number" id="stays_in_week_nights" name="stays_in_week_nights" placeholder="e.g., 5" min="0" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3><i class="fas fa-users"></i> Guest Details</h3>
+          <div class="input-row">
+            <div class="input-group">
+              <label for="adults">Adults</label>
+              <input type="number" id="adults" name="adults" placeholder="e.g., 2" min="1" required>
+            </div>
+            <div class="input-group">
+              <label for="children">Children</label>
+              <input type="number" id="children" name="children" placeholder="e.g., 1" min="0" required>
+            </div>
+            <div class="input-group">
+              <label for="babies">Babies</label>
+              <input type="number" id="babies" name="babies" placeholder="e.g., 0" min="0" required>
+            </div>
+            <div class="input-group">
+              <label for="is_repeated_guest">Is Repeated Guest (0/1)</label>
+              <input type="number" id="is_repeated_guest" name="is_repeated_guest" placeholder="0 or 1" min="0" max="1" required>
+              <span class="tooltip" title="Enter 1 for yes, 0 for no"><i class="fas fa-info-circle"></i></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3><i class="fas fa-history"></i> Booking History</h3>
+          <div class="input-row">
+            <div class="input-group">
+              <label for="previous_cancellations">Previous Cancellations</label>
+              <input type="number" id="previous_cancellations" name="previous_cancellations" placeholder="e.g., 0" min="0" required>
+            </div>
+            <div class="input-group">
+              <label for="previous_bookings_not_canceled">Previous Non-Cancelled Bookings</label>
+              <input type="number" id="previous_bookings_not_canceled" name="previous_bookings_not_canceled" placeholder="e.g., 3" min="0" required>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3><i class="fas fa-concierge-bell"></i> Additional Requirements</h3>
+          <div class="input-row">
+            <div class="input-group">
+              <label for="required_car_parking_spaces">Parking Spaces</label>
+              <input type="number" id="required_car_parking_spaces" name="required_car_parking_spaces" placeholder="e.g., 1" min="0" required>
+            </div>
+            <div class="input-group">
+              <label for="total_of_special_requests">Special Requests</label>
+              <input type="number" id="total_of_special_requests" name="total_of_special_requests" placeholder="e.g., 2" min="0" required>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn">
+          <i class="fas fa-brain"></i> Predict Cancellation
+        </button>
+      </div>
+    </form>
+
+    {% if result %}
+    <div class="result {% if 'CANCELLED' in result.label %}cancelled{% else %}not-cancelled{% endif %}">
+      <div class="icon">
+        {% if "CANCELLED" in result.label %}
+        <i class="fas fa-exclamation-triangle" style="color: #e74c3c;"></i>
+        {% else %}
+        <i class="fas fa-check-circle" style="color: #27ae60;"></i>
+        {% endif %}
+      </div>
+      <h3>{{ result.label }}</h3>
+      <div class="confidence-container">
+        <div class="confidence-label">
+          <span>Prediction Confidence</span>
+          <span>{{ result.probability }}%</span>
+          <p><small>Model used: <strong>{{ result.model }}</strong></small></p>
+        </div>
+        <div class="confidence-bar">
+          <div class="confidence-bar-fill" style="width: {{ result.probability }}%;"></div>
+        </div>
+      </div>
+      <p>Based on the booking details provided</p>
+    </div>
+    {% endif %}
+
+    <div class="footer">
+      <p>Hotel Booking Cancellation Predictor &copy; 2023 | Powered by Machine Learning</p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('predictionForm');
+    const container = document.getElementById('container');
+    const submitBtn = document.getElementById('submitBtn');
+
+    form.addEventListener('submit', function(e) {
+      container.classList.add('loading');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Predicting...';
+    });
+
+    // Add animation to confidence bar on page load if result exists
+    document.addEventListener('DOMContentLoaded', function() {
+      const confidenceBar = document.querySelector('.confidence-bar-fill');
+      if (confidenceBar) {
+        // Reset width to 0 then animate to actual value
+        const targetWidth = confidenceBar.style.width;
+        confidenceBar.style.width = '0%';
+        setTimeout(() => {
+          confidenceBar.style.width = targetWidth;
+        }, 300);
+      }
+    });
+  </script>
+</body>
+</html>
